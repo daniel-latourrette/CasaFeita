@@ -793,7 +793,10 @@ function Protocol() {
   const containerRef = useRef(null)
 
   useEffect(() => {
-    const ctx = gsap.context(() => {
+    // O empilhamento sticky só funciona em ecrãs largos: em mobile o card é mais
+    // alto que o viewport e ficaria cortado e permanentemente desfocado.
+    const mm = gsap.matchMedia(containerRef)
+    mm.add('(min-width: 1024px) and (prefers-reduced-motion: no-preference)', () => {
       const cards = gsap.utils.toArray('.protocol-card')
       cards.forEach((card, i) => {
         if (i === cards.length - 1) return
@@ -811,8 +814,8 @@ function Protocol() {
           ease: 'none',
         })
       })
-    }, containerRef)
-    return () => ctx.revert()
+    })
+    return () => mm.revert()
   }, [])
 
   const steps = [
@@ -863,9 +866,9 @@ function Protocol() {
         {steps.map((step, idx) => (
           <article
             key={idx}
-            className="protocol-card sticky top-24 sm:top-28 mx-auto max-w-6xl bg-gradient-to-br from-surface to-background border border-divider rounded-6xl overflow-hidden shadow-2xl shadow-primary/5"
+            className="protocol-card lg:sticky lg:top-28 mx-auto max-w-6xl bg-gradient-to-br from-surface to-background border border-divider rounded-6xl overflow-hidden shadow-2xl shadow-primary/5"
           >
-            <div className="grid lg:grid-cols-5 gap-0 min-h-[60vh] lg:min-h-[70vh]">
+            <div className="grid lg:grid-cols-5 gap-0 lg:min-h-[70vh]">
               <div className="lg:col-span-3 p-8 sm:p-12 lg:p-16 flex flex-col justify-between">
                 <div className="flex items-center justify-between">
                   <span className="font-mono text-xs uppercase tracking-[0.25em] text-muted">
